@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriGuide AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Firebase Minimal Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        NutriGuide
+      </div>
+      
+      <nav id="guestNav">
+        <a class="nav-link active" data-page="auth" id="nav-auth">
+          <span class="icon">🔒</span> Login
+        </a>
+      </nav>
+
+      <nav id="userNav" style="display:none;">
+        <a class="nav-link" data-page="dashboard" id="nav-dashboard">
+          <span class="icon">📊</span> Dashboard
+        </a>
+        <a class="nav-link" data-page="profile" id="nav-profile">
+          <span class="icon">👤</span> My Profile
+        </a>
+        <a class="nav-link" data-page="goals" id="nav-goals">
+          <span class="icon">🎯</span> Goals Tracker
+        </a>
+        <a class="nav-link" data-page="history" id="nav-history">
+          <span class="icon">📈</span> Activity History
+        </a>
+        <a class="nav-link" data-page="analyzer" id="nav-analyzer">
+          <span class="icon">🔍</span> Food Analyzer
+        </a>
+        <a class="nav-link" data-page="planner" id="nav-planner">
+          <span class="icon">🥗</span> Meal Planner
+        </a>
+        <a class="nav-link" data-page="local" id="nav-local">
+          <span class="icon">🗺️</span> Local Options
+        </a>
+        <div class="nav-divider"></div>
+        <a class="nav-link text-danger" id="nav-logout">
+          <span class="icon">🚪</span> Logout
+        </a>
+      </nav>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span class="icon">🌗</span>
+        Toggle Theme
+      </button>
+    </aside>
+
+    <main class="main-content">
+      
+      <!-- Dashboard -->
+      <section id="dashboard" class="page active">
+        
+        <!-- Top Banner -->
+        <div class="banner">
+          <div class="banner-content">
+            <h1 id="greetingMsg">Hello, <span id="dashName">User</span>!</h1>
+            <p id="healthQuote" class="quote">"Eat healthy, live longer."</p>
+          </div>
+          <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80" alt="Healthy Food" class="banner-img">
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+           <button class="btn" onclick="document.getElementById('nav-analyzer').click()">➕ Add Food</button>
+           <button class="btn outline" onclick="document.getElementById('nav-goals').click()">🎯 Set Target</button>
+           <button class="btn outline" onclick="document.getElementById('addWaterBtn').click()">💧 Log Water</button>
+           <button class="btn outline" onclick="document.getElementById('nav-planner').click()">🥗 Get Diet</button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid dash-stats">
+          <div class="card stat-card">
+            <div class="stat-icon green-icon">🥗</div>
+            <div>
+              <h3>Calories Today</h3>
+              <p class="stat-num"><span id="dashCal">0</span> <small id="maxCalLbl">/ 2000</small></p>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon blue-icon">💧</div>
+            <div>
+              <h3>Water Intake</h3>
+              <p class="stat-num"><span id="dashWater">0</span><small>L / 3.0L</small></p>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon orange-icon">❤️</div>
+            <div>
+              <h3>Health Score</h3>
+              <p class="stat-num"><span id="dashScore">--</span><small>/100</small></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphs Section -->
+        <div class="grid graphs-grid">
+          <!-- Daily Calories Graph -->
+          <div class="card flex-center">
+            <h3>Daily Allowance</h3>
+            <p style="text-align:center;color:var(--text-secondary);margin-bottom:1rem;font-size:0.9rem;">Calories tracking</p>
+            <div class="circular-progress" id="calCircle" style="--prog: 0%;">
+              <div class="inner"><span id="calCircleText">0%</span></div>
+            </div>
+          </div>
+
+          <!-- Weekly Activity Chart (Pure CSS Bar Chart) -->
+          <div class="card">
+            <h3>Weekly Calorie Trend</h3>
+            <p style="color:var(--text-secondary);margin-bottom:1rem;font-size:0.9rem;">Last 7 active days</p>
+            <div class="css-bar-chart" id="weeklyChart">
+               <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="card ai-card">
+          <div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap;">
+             <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=400&q=80" alt="Fresh Fruit" class="card-side-img">
+             <div style="flex:1;">
+               <h3 style="display:flex;align-items:center;gap:0.5rem;"><span style="font-size:1.5rem;">🤖</span> AI Health Insights</h3>
+               <div id="dashSuggestions" style="margin-top:0.5rem; line-height:1.6;">
+                  <p>Log some meals to receive personalized artificial intelligence insights!</p>
+               </div>
+             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auth Page -->
+      <section id="auth" class="page">
+        <div class="card" style="max-width:400px; margin: 2rem auto; text-align:center; padding: 3rem 2rem;">
+          <div style="color:var(--accent-color); font-size:3rem; margin-bottom:1rem;">🥑</div>
+          <h1 id="authTitle" style="margin-bottom:2rem;">Welcome Back</h1>
+          <form id="authForm" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="email" id="authEmail" class="input-field" placeholder="Email Address" required>
+            <input type="password" id="authPassword" class="input-field" placeholder="Password" required>
+            <button type="submit" class="btn" style="width: 100%; padding:1rem; font-size:1.1rem;">Sign In</button>
+          </form>
+          <div style="text-align:center; margin: 1.5rem 0; color:var(--text-secondary);">OR CONTINUE WITH</div>
+          <button id="googleSignInBtn" class="btn" style="width:100%; background:var(--bg-secondary); color:var(--text-primary); border:2px solid var(--border-color); padding:1rem;">
+            Continue with Google
+          </button>
+        </div>
+      </section>
+
+      <!-- Profile Page -->
+      <section id="profile" class="page">
+        <div class="card">
+          <h1>My Profile</h1>
+          <p style="color:var(--text-secondary); margin-bottom:2rem;">Ensure your biological stats are up to date for precise AI recommendations.</p>
+          <div class="grid">
+            <div>
+              <label>Full Name</label>
+              <input type="text" id="profName" class="input-field" placeholder="Jane Doe">
+              <label>Age</label>
+              <input type="number" id="profAge" class="input-field" placeholder="25">
+              <label>Height (cm)</label>
+              <input type="number" id="profHeight" class="input-field" placeholder="170">
+              <label>Weight (kg)</label>
+              <input type="number" id="profWeight" class="input-field" placeholder="65">
+            </div>
+            <div>
+              <label>Diet Type</label>
+              <select id="profDiet" class="input-field">
+                <option>Balanced</option><option>Vegan</option><option>Keto</option>
+              </select>
+              <label>Primary Goal</label>
+              <select id="profGoal" class="input-field">
+                <option value="weight-loss">Weight Loss</option>
+                <option value="maintain">Maintenance</option>
+                <option value="muscle-gain">Muscle Gain</option>
+              </select>
+              <label>Calorie Target / Day</label>
+              <input type="number" id="profCalories" class="input-field" placeholder="2000">
+              
+              <div class="suggestion-box" style="margin-top:1rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>Calculated BMI:</strong>
+                  <span id="profBmi" style="font-size:1.5rem; font-weight:700; color:var(--accent-color);">0</span>
+                </div>
+              </div>
+              <button class="btn" id="saveProfileBtn" style="margin-top:1rem; width:100%;">Save Profile Changes</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Goals Dashboard -->
+      <section id="goals" class="page">
+        <div class="card">
+          <h1>Target Tracking</h1>
+          <div class="grid" style="grid-template-columns: 1fr 2fr;">
+            <div>
+              <h3>Add New Target</h3>
+              <p style="color:var(--text-secondary); margin-bottom:1rem; font-size:0.9rem;">Set daily mini-goals to keep you focused.</p>
+              <select id="targetType" class="input-field">
+                <option value="calories">Calories</option>
+                <option value="water">Water (Liters)</option>
+              </select>
+              <input type="number" id="targetValue" class="input-field" placeholder="Value (e.g. 2000)">
+              <label>End Date</label>
+              <input type="date" id="targetDate" class="input-field">
+              <button class="btn" id="addGoalBtn" style="width:100%;">Create Goal</button>
+            </div>
+            <div>
+              <h3>Active Targets</h3>
+              <div id="goalsList" style="margin-top:1rem;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History Tracking -->
+      <section id="history" class="page">
+        <div class="card">
+          <h1>Activity History</h1>
+          <p style="color:var(--text-secondary); margin-bottom:2rem;">Review your daily logs and nutrient impacts over time.</p>
+          <div id="historyChart"></div>
+        </div>
+      </section>
+
+      <!-- Food Analyzer -->
+      <section id="analyzer" class="page">
+        <div class="card">
+          <h1>Food Analyzer</h1>
+          <p style="color:var(--text-secondary); margin-bottom:1rem;">Describe your meal and the AI will analyze its nutritional impact.</p>
+          <textarea id="foodInput" class="input-field" rows="4" placeholder="E.g., I had a cheeseburger with medium fries."></textarea>
+          <button class="btn" id="analyzeBtn" style="width:100%;font-size:1.1rem;padding:1rem;">Analyze Nutritional Impact</button>
+          
+          <div id="analyzeResult" style="display:none; margin-top:2.5rem;">
+            <h2 style="border-bottom: 2px solid var(--border-color); padding-bottom:0.5rem; margin-bottom:1.5rem;">Analysis Summary</h2>
+            <div class="grid">
+              <div class="card stats-card" style="text-align:center;">
+                <p style="color:var(--text-secondary);">Estimated Calories</p>
+                <p id="estCals" class="stat-number">0 <span style="font-size:1rem;font-weight:400;color:var(--text-secondary)">kcal</span></p>
+              </div>
+              <div class="card stats-card" style="text-align:center;">
+                <p style="color:var(--text-secondary);">Estimated Protein</p>
+                <p id="estProtein" class="stat-number" style="color:#3b82f6;">0g</p>
+              </div>
+            </div>
+            <h3 style="margin:1.5rem 0 1rem;">Actionable AI Advice</h3>
+            <div id="suggestionsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Meal Planner -->
+      <section id="planner" class="page">
+        <div class="card">
+          <h1>Smart Meal Planner</h1>
+          <p style="color:var(--text-secondary); margin-bottom:1.5rem;">Need an idea? Select your daily goal and get an AI recommendation.</p>
+          <select id="goalSelect" class="input-field" style="font-size:1.1rem; padding:1rem;">
+            <option value="weight-loss">Weight Loss Focus</option>
+            <option value="maintain">Maintenance Focus</option>
+            <option value="muscle-gain">Muscle Gain Focus</option>
+          </select>
+          <button class="btn" id="recommendBtn" style="width:100%;">Generate Smart Suggestion</button>
+          <div id="recommendResult" style="display:none; margin-top:2.5rem;">
+            <div class="suggestion-box" style="border-left-color: var(--success-color);">
+              <h3 id="recName" style="color:var(--success-color); margin-bottom:0.5rem; font-size:1.5rem;"></h3>
+              <p id="recReason" style="font-size:1.1rem; line-height:1.6;"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Local Map Mocked View -->
+      <section id="local" class="page">
+        <div class="card">
+          <h1>Nearby Healthy Options</h1>
+          <p style="color:var(--text-secondary); margin-bottom:1.5rem;">Discover real-world healthy food spots near your location.</p>
+          
+          <div style="background:var(--bg-secondary); border-radius:12px; overflow:hidden; position:relative; height:300px; display:flex; align-items:center; justify-content:center; border: 1px solid var(--border-color);">
+            <div style="position:absolute; top:10px; left:10px; background:white; padding:0.5rem 1rem; border-radius:20px; font-weight:bold; box-shadow:0 2px 10px rgba(0,0,0,0.1); color:black;">
+              📍 Finding your location...
+            </div>
+            <!-- Mock Google Map visual using an iframe iframe is heavy, an image is better or a CSS grid -->
+            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" alt="Mock Map" style="width:100%; height:100%; object-fit:cover; opacity: 0.6;">
+            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);">
+              <span style="font-size:3rem;">📍</span>
+            </div>
+          </div>
+          
+          <h3 style="margin-top:2rem; margin-bottom:1rem;">Recommended Spots</h3>
+          <div class="grid">
+            <div class="card stats-card">
+              <h4>Green Bowl Cafe</h4>
+              <p style="color:var(--success-color);">⭐ 4.8 (0.5 miles)</p>
+              <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.5rem;">Great for Salads & Protein Bowls</p>
+            </div>
+            <div class="card stats-card">
+              <h4>FitBites Deli</h4>
+              <p style="color:var(--success-color);">⭐ 4.6 (1.2 miles)</p>
+              <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.5rem;">Lean wraps and fresh smoothies</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Hidden mock trigger for rapid Water Logging -->
+      <button id="addWaterBtn" style="display:none;"></button>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
