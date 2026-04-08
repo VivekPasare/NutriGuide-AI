@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const aiController = require('../controllers/aiController');
-const profileController = require('../controllers/profileController');
-const historyController = require('../controllers/historyController');
-const goalsController = require('../controllers/goalsController');
+const aiController = require('./aiController');
+const profileController = require('./profileController');
+const historyController = require('./historyController');
+const goalsController = require('./goalsController');
 
 // Simple middleware to simulate protected routes
 const authMiddleware = (req, res, next) => {
