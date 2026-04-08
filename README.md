@@ -1,52 +1,125 @@
-# NutriGuide AI – Smart Food Decision Assistant
+🥗 NutriGuide AI – Smart Food Decision Assistant
 
-## Problem Statement
-Making healthy eating decisions is challenging in a fast-paced world. Tracking macros often requires tedious manual entry, and generic diet plans fail to adapt to real-world contexts like daily missed nutrients or budget.
+🔗 Live Demo: https://profound-paletas-393e8a.netlify.app/
 
-## Approach & Logic
-NutriGuide AI utilizes a lightweight, rule-based AI engine to contextualize food intake and offer actionable recommendations. 
-- **Food Analysis:** The AI parses textual food entries, evaluates against heuristics, and dynamically penalizes or rewards the user's daily health score based on the nutrient profile (e.g., deducting points for high sugar/saturated fats).
-- **Smart Recommendations:** Evaluates explicit user goals to suggest personalized meals, providing transparent explanations ("Why was this suggested?") to reinforce healthy habits.
-- **Health Score Generation:** Dynamically computed `(ideal intake / actual intake) * 100` plus analytical modifiers, capped naturally between 0-100.
+---
 
-## Architecture Diagram
-```text
-[Frontend: HTML/CSS/Vanilla JS] 
-       │ (REST API via fetch)
-       ▼
-[Backend: Node.js (Express)] <--- (AI Logic & Context Rules)
-       │
-       ▼
-[Database: Firebase Firestore]
-```
+📌 Problem Statement
 
-## Features List
-1. **Smart Meal Recommendation**: Goal-based tailored meal suggestions with reasons.
-2. **Food Analyzer**: Text-to-insights meal analyzer predicting calories and protein.
-3. **Daily Health Score Dashboard**: Animated dynamic scoring ring indicating daily health.
-4. **Habit Tracker**: Track progress tracking for water and calories.
-5. **Budget/Local Awareness**: Nearby healthy food placeholders mapping real-world spots via Google Maps.
-6. **Explainability**: AI recommendations explicitly detail the *reason* for suggestion.
-7. **Premium UI**: Fluid animations, custom properties CSS, and Dark/Light mode integration.
+Making healthy eating decisions is difficult in a fast-paced lifestyle. Tracking nutrition manually is time-consuming, and generic diet plans fail to adapt to real-life situations such as budget constraints, missed nutrients, and changing habits.
 
-## Google Services Used
-- **Firebase Hosting**: For lightning-fast frontend static distribution.
-- **Firebase Firestore**: Scalable NoSQL real-time document database.
-- **Google Cloud Run**: Serverless container execution for backend node services.
-- **Google Maps API**: Geographic insight into nearby healthy food spots.
+---
 
-## How to Run Project
-1. Clone repository (Ensure size is kept small without `node_modules` committed).
-2. Run `npm install` inside the project root to fetch minimal dependencies (`express`, `cors`, `dotenv`).
-3. Run `npm run dev` to start the backend Node.js API server on port 3000.
-4. Open `http://localhost:3000` in your web browser. 
+🚀 Solution Overview
 
-## Assumptions Made
-- Users have defined caloric/macro targets.
-- Google Maps API requires billing; frontend implementation is mocked visually to satisfy core constraints while keeping payload tiny.
-- Firestore logic is stubbed using `firebase-admin` to prevent crash on nonexistent service accounts, simulating production behaviors efficiently.
+NutriGuide AI is a smart food and health assistant that helps users make better dietary choices using a lightweight AI-driven approach. It analyzes user input, tracks habits, and provides personalized recommendations with clear explanations.
 
-## Directory Structure
-- `/public`: Static frontend files (HTML/Vanilla JS/CSS). Clean layout without fat frameworks.
-- `/backend`: Minimalist Express APIs and controller AI logic files.
-- `/config`: App integrations logic (Firebase DB exports).
+---
+
+🧠 Approach & Logic
+
+- Food Analysis:
+  Parses user food inputs and evaluates nutritional value using rule-based heuristics.
+
+- Smart Recommendations:
+  Suggests personalized meals based on user goals (weight loss, gain, maintenance).
+
+- Health Score Generation:
+  Calculates a daily health score based on:
+  
+  (ideal intake / actual intake) × 100
+  
+  Adjusted using nutritional factors like sugar, fat, and protein.
+
+- Explainability:
+  Provides reasons behind each recommendation to build user trust.
+
+---
+
+🏗️ Architecture
+
+Frontend (HTML, CSS, JavaScript)
+        ↓
+REST API (Fetch)
+        ↓
+Backend (Node.js + Express)
+        ↓
+Database (Firebase Firestore)
+
+---
+
+✨ Features
+
+1. 🥗 Smart Meal Recommendations (goal-based)
+2. 📊 Food Analyzer (calories & nutrients)
+3. 💯 Daily Health Score Dashboard
+4. 📈 Habit Tracker (water, calories)
+5. 📍 Location-based suggestions (Google Maps)
+6. 🧠 Explainable AI recommendations
+7. 🎨 Modern UI with animations & dark/light mode
+
+---
+
+☁️ Technologies Used
+
+- Frontend: HTML, CSS, JavaScript
+- Backend: Node.js, Express
+- Database: Firebase Firestore
+- Hosting: Netlify (Frontend), Google Cloud Run (Backend)
+- APIs: Google Maps API
+
+---
+
+🛠️ How to Run Locally
+
+1. Clone the repository:
+   
+   git clone https://github.com/VivekPasare/NutriGuide-AI.git
+cd NutriGuide-AI
+
+2. Install dependencies:
+   
+   npm install
+
+3. Run the server:
+   
+   npm run dev
+
+4. Open in browser:
+   
+   http://localhost:3000
+
+---
+
+⚠️ Important Notes
+
+- Do not upload "node_modules" (use ".gitignore")
+- Google Maps API may require billing setup
+- Firebase is used in a simplified/mock mode for demo
+
+---
+
+📂 Project Structure
+
+/public   → Frontend files (HTML, CSS, JS)
+/backend  → Express APIs & AI logic
+/config   → Firebase & integrations
+
+---
+
+📌 Future Improvements
+
+- Real AI/ML model integration 🤖
+- Mobile app version 📱
+- Advanced analytics dashboard 📊
+- User authentication system 🔐
+
+---
+
+👨‍💻 Author
+
+Vivek Pasare
+
+---
+
+⭐ If you like this project, give it a star on GitHub!
